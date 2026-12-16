@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>অ্যাডমিন প্যানেল — WebDokan</title>
+<meta name="robots" content="noindex">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#06040f; --bg2:#0d0920; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.1);
+  --txt:#ece9fb; --mut:#a49ec4; --vio:#8b5cf6; --cyn:#22d3ee; --gld:#fbbf24; --grn:#22c55e; --red:#f87171;
+  --grad:linear-gradient(135deg,#8b5cf6 0%,#22d3ee 100%);
+}
+body{background:var(--bg);color:var(--txt);min-height:100vh;font-family:'Noto Sans Bengali','Hind Siliguri',system-ui,sans-serif;line-height:1.7}
+h1,h2,h3{line-height:1.4}
+/* ---------- লক স্ক্রিন ---------- */
+.lock{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#171033,var(--bg));z-index:99;display:grid;place-items:center;padding:20px}
+.lock-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:40px;max-width:400px;width:100%;text-align:center}
+.lock-box .ic{font-size:2.6rem;margin-bottom:10px}
+.lock-box h2{margin-bottom:6px}
+.lock-box p{color:var(--mut);font-size:.9rem;margin-bottom:20px}
+.lock-box input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--txt);font-size:1rem;outline:none;text-align:center;margin-bottom:14px}
+.lock-box input:focus{border-color:var(--cyn)}
+.err{color:var(--red);font-size:.85rem;min-height:20px;margin-bottom:8px}
+.hint{font-size:.78rem;color:var(--mut);margin-top:14px;opacity:.8}
+/* ---------- লেআউট ---------- */
+.wrap{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--bg2);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;margin-bottom:18px;padding:0 8px}
+.side .brand .dotmark{width:36px;height:36px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-weight:bold;color:#fff}
+.side button{background:none;border:1px solid transparent;border-radius:12px;color:var(--mut);font-family:inherit;font-size:.95rem;padding:11px 14px;text-align:right;cursor:pointer;transition:.25s;display:flex;gap:10px;align-items:center}
+.side button:hover{background:var(--card);color:var(--txt)}
+.side button.on{background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.5);color:var(--txt);font-weight:700}
+.side .sep{border-top:1px dashed var(--line);margin:10px 0}
+.side a.back{color:var(--mut);font-size:.85rem;text-decoration:none;padding:10px 14px;display:block;border-radius:12px}
+.side a.back:hover{color:var(--cyn)}
+main{padding:30px 34px 70px;max-width:1050px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+.topbar h1{font-size:1.45rem}
+.status-pill{font-size:.8rem;color:var(--grn);border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.08);padding:6px 14px;border-radius:99px}
+.panel{display:none}
+.panel.on{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+.card h3{margin-bottom:10px}
+.muted{color:var(--mut);font-size:.9rem}
+/* ---------- ফর্ম ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;padding:11px 14px;color:var(--txt);font-family:inherit;font-size:.93rem;outline:none;transition:.25s}
+.field input:focus,.field textarea:focus{border-color:var(--cyn);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+.field textarea{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:80px 1fr 1fr;gap:14px}
+.chk{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--mut);margin-bottom:6px}
+.chk input{width:18px;height:18px;accent-color:var(--vio)}
+/* ---------- আইটেম কার্ড ---------- */
+.item{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;position:relative;transition:.25s}
+.item:hover{border-color:rgba(139,92,246,.5)}
+.item .num{position:absolute;top:-10px;left:-10px;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;font-size:.85rem;font-weight:700;display:grid;place-items:center;font-family:Arial}
+.del{position:absolute;top:12px;left:12px;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:var(--red);border-radius:9px;padding:5px 12px;cursor:pointer;font-family:inherit;font-size:.8rem;transition:.25s}
+.del:hover{background:rgba(248,113,113,.25)}
+/* ---------- বাটন ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:12px;font-weight:700;text-decoration:none;cursor:pointer;border:none;font-size:.93rem;font-family:inherit;transition:.25s}
+.btn-primary{background:var(--grad);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(139,92,246,.4)}
+.btn-ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--cyn);color:var(--cyn)}
+.btn-add{background:rgba(34,211,238,.1);border:1px dashed rgba(34,211,238,.5);color:var(--cyn);width:100%;justify-content:center}
+.btn-add:hover{background:rgba(34,211,238,.18)}
+.btn-danger{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:var(--red)}
+/* ---------- স্ট্যাট ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.stat b{font-size:1.9rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+.stat span{color:var(--mut);font-size:.83rem}
+.steps{counter-reset:s}
+.steps li{list-style:none;position:relative;padding:10px 0 10px 46px;color:var(--mut);font-size:.92rem}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;font-family:Arial;font-size:.9rem}
+.steps li b{color:var(--txt)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#132a17;border:1px solid rgba(34,197,94,.5);color:#b7f5c2;padding:13px 26px;border-radius:14px;font-size:.9rem;z-index:100;transition:.4s;opacity:0}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.warn{background:#2a1313;border-color:rgba(248,113,113,.5);color:#f5b7b7}
+@media(max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  .side{position:relative;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .side .brand{margin-bottom:0;width:100%}
+  .row2,.row3,.stats{grid-template-columns:1fr}
+  main{padding:22px 16px 60px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ লক স্ক্রিন ============ -->
+<div class="lock" id="lock">
+  <div class="lock-box">
+    <div class="ic">🔐</div>
+    <h2>অ্যাডমিন প্যানেল</h2>
+    <p>WebDokan — সাইট ম্যানেজমেন্ট</p>
+    <input type="password" id="pwd" placeholder="পাসওয়ার্ড দিন" onkeydown="if(event.key==='Enter')tryLogin()">
+    <div class="err" id="lockErr"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="tryLogin()">প্রবেশ করুন</button>
+    <div class="hint">ডিফল্ট পাসওয়ার্ড: <b>webdokan2026</b> — নিরাপত্তার জন্য পরে বদলে নিন (script এর একদম উপরে ADMIN_PASSWORD)।</div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <!-- ============ সাইডবার ============ -->
+  <aside class="side">
+    <div class="brand"><span class="dotmark">W</span> WebDokan Admin</div>
+    <button class="on" data-tab="overview">🏠 ওভারভিউ</button>
+    <button data-tab="general">📇 সাধারণ তথ্য</button>
+    <button data-tab="services">🧰 সার্ভিস</button>
+    <button data-tab="packages">💳 প্যাকেজ</button>
+    <button data-tab="demos">🖥️ ডেমো ডিজাইন</button>
+    <button data-tab="publish">📤 পাবলিশ ও গাইড</button>
+    <div class="sep"></div>
+    <a class="back" href="index.html" target="_blank">🌐 সাইট দেখুন</a>
+    <a class="back" href="#" onclick="logout();return false;">🚪 লগআউট</a>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <h1 id="pageTitle">ওভারভিউ</h1>
+      <span class="status-pill" id="statusPill">● ড্রাফট সেভ করা আছে</span>
+    </div>
+
+    <!-- ============ ওভারভিউ ============ -->
+    <section class="panel on" id="tab-overview">
+      <div class="stats">
+        <div class="stat"><b id="cntSvc">০</b><span>সার্ভিস</span></div>
+        <div class="stat"><b id="cntPkg">০</b><span>প্যাকেজ</span></div>
+        <div class="stat"><b id="cntDemo">০</b><span>ডেমো</span></div>
+        <div class="stat"><b id="cntCfg">০</b><span>সেট করা তথ্য</span></div>
+      </div>
+      <div class="card">
+        <h3>⚡ দ্রুত কাজ</h3>
+        <p class="muted" style="margin-bottom:14px">সাধারণ তথ্য ট্যাবে গিয়ে আপনার WhatsApp নম্বর, বিকাশ নম্বর আর ফেসবুক/ইউটিউব লিংক বসান — তারপর পাবলিশ ট্যাব থেকে লাইভ করুন।</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="goTab('general')">📇 তথ্য বসান</button>
+          <button class="btn btn-ghost" onclick="goTab('publish')">📤 পাবলিশ করুন</button>
+          <a class="btn btn-ghost" href="index.html" target="_blank">👁️ সাইট প্রিভিউ</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>✅ এই প্যানেল থেকে যা যা বদলাতে পারবেন</h3>
+        <p class="muted">ব্র্যান্ড নাম ও যোগাযোগ তথ্য • সার্ভিস যোগ/বদল/মুছা • প্যাকেজ ও দাম • ডেমো ডিজাইনের তালিকা — সব কিছু কোড ছাড়াই।</p>
+      </div>
+    </section>
+
+    <!-- ============ সাধারণ তথ্য ============ -->
+    <section class="panel" id="tab-general">
+      <div class="card">
+        <h3>📇 ব্র্যান্ড ও যোগাযোগ</h3>
+        <p class="muted" style="margin-bottom:16px">এখানে বসানো তথ্য পুরো সাইটে (হেডার, ফুটার, WhatsApp বাটন, পেমেন্ট মোডাল) অটোমেটিক বদলে যাবে।</p>
+        <div class="row2">
+          <div class="field"><label>ব্র্যান্ড নাম</label><input id="cfg_brand"></div>
+          <div class="field"><label>ওয়েবসাইট ডোমেইন (দেখানোর জন্য)</label><input id="cfg_brandDomain"></div>
+        </div>
+        <div class="field"><label>ট্যাগলাইন</label><input id="cfg_tagline"></div>
+        <div class="row2">
+          <div class="field"><label>WhatsApp নম্বর (৮৮ সহ, শুধু অঙ্ক)</label><input id="cfg_whatsapp" placeholder="8801XXXXXXXXX"></div>
+          <div class="field"><label>ফোন নম্বর (দেখানোর জন্য)</label><input id="cfg_phone" placeholder="+880 1XXX-XXXXXX"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>বিকাশ নম্বর (পেমেন্ট মোডালে দেখাবে)</label><input id="cfg_bkash" placeholder="01XXXXXXXXX (পার্সোনাল)"></div>
+          <div class="field"><label>ইমেইল</label><input id="cfg_email"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>ফেসবুক পেজ লিংক</label><input id="cfg_facebook" placeholder="https://facebook.com/..."></div>
+          <div class="field"><label>Messenger লিংক</label><input id="cfg_messenger" placeholder="https://m.me/..."></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Telegram লিংক</label><input id="cfg_telegram" placeholder="https://t.me/..."></div>
+          <div class="field"><label>Telegram হ্যান্ডেল (দেখানোর জন্য)</label><input id="cfg_telegramHandle" placeholder="t.me/..."></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>ইউটিউব চ্যানেল লিংক</label><input id="cfg_youtube" placeholder="https://youtube.com/@..."></div>
+          <div class="field"><label>ইউটিউব হ্যান্ডেল (দেখানোর জন্য)</label><input id="cfg_youtubeHandle" placeholder="youtube.com/@..."></div>
+        </div>
+        <div class="field"><label>ফেসবুক হ্যান্ডেল (দেখানোর জন্য)</label><input id="cfg_facebookHandle"></div>
+        <button class="btn btn-primary" onclick="saveDraft()">💾 সেভ করুন</button>
+      </div>
+    </section>
+
+    <!-- ============ সার্ভিস ============ -->
+    <section class="panel" id="tab-services">
+      <div class="card">
+        <h3>🧰 সার্ভিস ম্যানেজার</h3>
+        <p class="muted">আইকনে ইমোজি দিন (যেমন 🌐 🛒 💰)। পরিবর্তনগুলো সেভ করলে সাথে সাথে প্রিভিউতে দেখা যাবে।</p>
+      </div>
+      <div id="svcList"></div>
+      <button class="btn btn-add" onclick="addService()">➕ নতুন সার্ভিস যোগ করুন</button>
+    </section>
+
+    <!-- ============ প্যাকেজ ============ -->
+    <section class="panel" id="tab-packages">
+      <div class="card">
+        <h3>💳 প্যাকেজ ও দাম</h3>
+        <p class="muted">ফিচারগুলো এক লাইনে একটা করে লিখুন। "সবচেয়ে জনপ্রিয়" টিক দিলে ওই প্যাকেজ হাইলাইট হবে।</p>
+      </div>
+      <div id="pkgList"></div>
+      <button class="btn btn-add" onclick="addPackage()">➕ নতুন প্যাকেজ যোগ করুন</button>
+    </section>
+
+    <!-- ============ ডেমো ============ -->
+    <section class="panel" id="tab-demos">
+      <div class="card">
+        <h3>🖥️ ডেমো ডিজাইন ম্যানেজার</h3>
+        <p class="muted">কালার ফিল্ডে CSS গ্রেডিয়েন্ট বসান, যেমন: <b>linear-gradient(120deg,#f97316,#ef4444)</b></p>
+      </div>
+      <div id="demoList"></div>
+      <button class="btn btn-add" onclick="addDemo()">➕ নতুন ডেমো যোগ করুন</button>
+    </section>
+
+    <!-- ============ পাবলিশ ============ -->
+    <section class="panel" id="tab-publish">
+      <div class="card">
+        <h3>📤 পরিবর্তন লাইভ করার নিয়ম</h3>
+        <ol class="steps">
+          <li><b>💾 সেভ ও প্রিভিউ</b> — বাটনে ক্লিক করুন; আপনার ব্রাউজারে সাথে সাথে নতুন কনটেন্ট দেখা যাবে (ড্রাফট)।</li>
+          <li><b>📥 content.json ডাউনলোড</b> — প্যানেল একটা ফাইল বানিয়ে দেবে।</li>
+          <li><b>GitHub এ আপলোড</b> — আপনার রিপোতে যান → <b>Add file → Upload files</b> → ডাউনলোড করা <b>content.json</b> ফাইলটা পুরনোটার জায়গায় আপলোড করুন → Commit।</li>
+          <li>🎉 ব্যাস! ১ মিনিটের মধ্যে সবার জন্য লাইভ (GitHub Pages/Render অটো আপডেট হয়)।</li>
+        </ol>
+        <p class="muted" style="margin-top:10px">💡 পরে চাইলে Supabase যুক্ত করে এই ধাপটা বাদ দেওয়া যাবে — তখন প্যানেলে সেভ করলেই সরাসরি লাইভ হয়ে যাবে। আমাকে (AI এজেন্ট) বললেই সেটআপ করে দেব।</p>
+      </div>
+      <div class="card">
+        <h3>🛠️ অ্যাকশন বাটন</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-primary" onclick="saveDraft()">💾 সেভ ও প্রিভিউ</button>
+          <button class="btn btn-ghost" onclick="downloadJSON()">📥 content.json ডাউনলোড</button>
+          <button class="btn btn-danger" onclick="clearDraft()">🧹 ড্রাফট মুছুন (লাইভ ভার্সন দেখুন)</button>
+        </div>
+        <p class="muted" style="margin-top:12px">⚠️ ড্রাফট শুধু আপনার এই ব্রাউজারে দেখা যায়। সবার জন্য দেখাতে content.json আপলোড করতে হবে।</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* নিরাপত্তা: এই পাসওয়ার্ডটা অবশ্যই বদলে নিন */
+const ADMIN_PASSWORD = 'webdokan2026';
+
+/* ---------- ডিফল্ট কনটেন্ট (index.html এর সাথে মিল রাখুন) ---------- */
+const DEFAULTS = {
+  services: [
+    {icon:'🌐',title:'বিজনেস ওয়েবসাইট',desc:'আপনার দোকান বা সার্ভিসের পরিচিতি, প্রোডাক্ট, ঠিকানা ও ফোন নম্বরসহ সুন্দর ওয়েবসাইট।',price:'৳৪,৯৯৯ থেকে শুরু'},
+    {icon:'🛒',title:'ই-কমার্স / অর্ডার সাইট',desc:'প্রোডাক্ট ক্যাটালগ, অর্ডার ফর্ম আর বিকাশ পেমেন্ট গাইডসহ অনলাইন দোকান।',price:'৳১৯,৯৯৯ থেকে শুরু'},
+    {icon:'🎯',title:'ল্যান্ডিং পেজ',desc:'এক পেজেই সব আকর্ষণ — বিজ্ঞাপন চালানোর জন্য পারফেক্ট হাই-কনভার্টিং পেজ।',price:'৳৪,৯৯৯ থেকে শুরু'},
+    {icon:'📘',title:'ফেসবুক পেজ সেটআপ',desc:'প্রফেশনাল পেজ, লোগো-কভার ডিজাইন, বায়ো রাইটিং আর প্রথম ৭টা পোস্ট — রেডিমেড।',price:'৳১,৫০০ থেকে শুরু'},
+    {icon:'▶️',title:'ইউটিউব চ্যানেল ব্র্যান্ডিং',desc:'চ্যানেল সেটআপ, ব্যানার আর্ট, লোগো, ডেসক্রিপশন ও থাম্বনেইল টেমপ্লেট।',price:'৳২,০০০ থেকে শুরু'},
+    {icon:'🎨',title:'লোগো ও ব্র্যান্ড কিট',desc:'আপনার ব্র্যান্ডের জন্য ইউনিক লোগো, কালার প্যালেট আর ভিজিটিং কার্ড ডিজাইন।',price:'৳১,০০০ থেকে শুরু'}
+  ],
+  packages: [
+    {name:'স্টার্টার',amount:'৳৪,৯৯৯',delivery:'৫ দিনে ডেলিভারি',featured:false,features:['১ পেজ ল্যান্ডিং ওয়েবসাইট','মোবাইল রেসপন্সিভ ডিজাইন','WhatsApp বাটন যুক্ত','বেসিক অনুসন্ধান (SEO) সেটআপ','ফ্রি হোস্টিং সেটআপ গাইড','১ মাস ফ্রি মেইনটেন্যান্স']},
+    {name:'বিজনেস',amount:'৳৯,৯৯৯',delivery:'৮ দিনে ডেলিভারি',featured:true,features:['৫ পেজ ফুল ওয়েবসাইট','প্রিমিয়াম অ্যানিমেশন ডিজাইন','অর্ডার / যোগাযোগ ফর্ম','গুগল ম্যাপ ও রিভিউ লিংক','ফেসবুক পেজ সেটআপ ফ্রি','১ মাস ফ্রি মেইনটেন্যান্স']},
+    {name:'প্রিমিয়াম',amount:'৳১৯,৯৯৯',delivery:'১০ দিনে ডেলিভারি',featured:false,features:['ই-কমার্স / অনলাইন দোকান','প্রোডাক্ট ক্যাটালগ + কার্ট','বিকাশ পেমেন্ট গাইড ফ্রি','ব্লগ / নিউজ সেকশন','ইউটিউব ব্র্যান্ডিং ফ্রি','৩ মাস ফ্রি মেইনটেন্যান্স']}
+  ],
+  demos: [
+    {url:'restaurant.com.bd',hero:'🍽️ কাবাব হাউস',grad:'linear-gradient(120deg,#f97316,#ef4444)',label:'রেস্টুরেন্ট ওয়েবসাইট',desc:'মেনু, টেবিল বুকিং, লোকেশন'},
+    {url:'shop.com.bd',hero:'🛒 ফ্যাশন কর্নার',grad:'linear-gradient(120deg,#06b6d4,#3b82f6)',label:'অনলাইন শপ',desc:'প্রোডাক্ট, কার্ট, অর্ডার ফর্ম'},
+    {url:'beauty.com.bd',hero:'💅 গ্ল্যাম স্টুডিও',grad:'linear-gradient(120deg,#ec4899,#8b5cf6)',label:'বিউটি পার্লার',desc:'সার্ভিস লিস্ট, অ্যাপয়েন্টমেন্ট'},
+    {url:'school.com.bd',hero:'🎓 আইডিয়াল স্কুল',grad:'linear-gradient(120deg,#8b5cf6,#6366f1)',label:'স্কুল / কোচিং',desc:'ভর্তি তথ্য, নোটিশ, রেজাল্ট'},
+    {url:'homes.com.bd',hero:'🏠 ড্রিম হোমস',grad:'linear-gradient(120deg,#10b981,#14b8a6)',label:'রিয়েল এস্টেট',desc:'প্রপার্টি লিস্ট, ভিজিট বুকিং'},
+    {url:'doctor.com.bd',hero:'🩺 হেলথ কেয়ার',grad:'linear-gradient(120deg,#3b82f6,#06b6d4)',label:'ডাক্তার / ক্লিনিক',desc:'সিরিয়াল, সময়সূচি, ঠিকানা'}
+  ],
+  config: {}
+};
+
+/* বেস কনফিগ (index.html এর CONFIG এর সাথে মিল রাখুন) */
+const BASE_CONFIG = {
+  brand:'WebDokan', brandDomain:'www.webdokan.com',
+  tagline:'সাশ্রয়ী মূল্যে প্রিমিয়াম ওয়েবসাইট — বাংলাদেশের ছোট ও মাঝারি ব্যবসার জন্য।',
+  whatsapp:'8801XXXXXXXXX', phone:'+880 1XXX-XXXXXX', bkash:'01XXXXXXXXX (পার্সোনাল)',
+  messenger:'https://m.me/webdokan', facebook:'https://facebook.com/webdokan',
+  youtube:'https://youtube.com/@webdokan', facebookHandle:'facebook.com/webdokan',
+  youtubeHandle:'youtube.com/@webdokan',
+  telegram:'https://t.me/webdokan', telegramHandle:'t.me/webdokan',
+  email:'hello@webdokan.com'
+};
+
+const CFG_FIELDS = ['brand','brandDomain','tagline','whatsapp','phone','bkash','email','facebook','messenger','youtube','facebookHandle','youtubeHandle','telegram','telegramHandle'];
+
+let C;               // ওয়ার্কিং কপি
+let hasDraft = false;
+
+function deep(o){ return JSON.parse(JSON.stringify(o)); }
+
+function boot(){
+  hasDraft = false;
+  try{ const s=localStorage.getItem('wd_content'); if(s){ C=JSON.parse(s); hasDraft=true; } }catch(e){}
+  if(!C) C = deep(DEFAULTS);
+  if(!C.config) C.config = {};
+  buildAll();
+  updateStatus();
+}
+function updateStatus(){
+  const p=document.getElementById('statusPill');
+  if(hasDraft){ p.textContent='● ড্রাফট সেভ করা আছে (লাইভ নয়)'; p.style.color='var(--gld)'; p.style.borderColor='rgba(251,191,36,.4)'; p.style.background='rgba(251,191,36,.08)'; }
+  else { p.textContent='● লাইভ কনটেন্ট দেখা হচ্ছে'; p.style.color='var(--grn)'; p.style.borderColor='rgba(34,197,94,.4)'; p.style.background='rgba(34,197,94,.08)'; }
+}
+function toast(msg,warn){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(warn?' warn':'');
+  setTimeout(()=>t.className='toast'+(warn?' warn':''),2600);
+}
+function saveDraft(){
+  try{ localStorage.setItem('wd_content',JSON.stringify(C)); hasDraft=true; buildAll(); updateStatus();
+       toast('💾 সেভ হয়েছে! সাইট খুললে নতুন কনটেন্ট দেখবেন।'); }
+  catch(e){ toast('⚠️ এই প্রিভিউ এনভায়রনমেন্টে সেভ করা যায়নি — ফাইল ডাউনলোড করে GitHub এ আপলোড করুন',true); }
+}
+function clearDraft(){
+  try{ localStorage.removeItem('wd_content'); }catch(e){}
+  toast('🧹 ড্রাফট মুছে ফেলা হয়েছে — এখন লাইভ ভার্সন দেখা হচ্ছে');
+  boot();
+}
+function downloadJSON(){
+  try{
+    const blob = new Blob([JSON.stringify(C,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='content.json'; a.click();
+    URL.revokeObjectURL(a.href);
+    toast('📥 content.json ডাউনলোড হয়েছে — এখন GitHub এ আপলোড করুন');
+  }catch(e){ toast('⚠️ ডাউনলোড করা যায়নি — এই প্রিভিউ এনভায়রনমেন্টে সীমাবদ্ধতা আছে',true); }
+}
+
+/* ---------- বিল্ডার ---------- */
+function buildAll(){ buildStats(); buildConfig(); buildServices(); buildPackages(); buildDemos(); }
+function buildStats(){
+  document.getElementById('cntSvc').textContent = bn(C.services.length);
+  document.getElementById('cntPkg').textContent = bn(C.packages.length);
+  document.getElementById('cntDemo').textContent = bn(C.demos.length);
+  document.getElementById('cntCfg').textContent = bn(CFG_FIELDS.filter(k=>C.config[k] && C.config[k]!==BASE_CONFIG[k]).length);
+}
+const bn = n => String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+function buildConfig(){
+  CFG_FIELDS.forEach(k=>{
+    const el=document.getElementById('cfg_'+k);
+    if(el){ el.value = (C.config[k]!==undefined? C.config[k] : BASE_CONFIG[k]); el.oninput=()=>{ C.config[k]=el.value; }; }
+  });
+}
+function buildServices(){
+  const w=document.getElementById('svcList'); w.innerHTML='';
+  C.services.forEach((s,i)=>{
+    const d=document.createElement('div'); d.className='item';
+    d.innerHTML='<span class="num">'+bn(i+1)+'</span><button class="del" onclick="delService('+i+')">🗑️ মুছুন</button>'+
+      '<div class="row3" style="margin-top:6px">'+
+      '<div class="field"><label>আইকন</label><input id="sv_i'+i+'" value="'+esc(s.icon)+'"></div>'+
+      '<div class="field"><label>শিরোনাম</label><input id="sv_t'+i+'" value="'+esc(s.title)+'"></div>'+
+      '<div class="field"><label>দাম ট্যাগ</label><input id="sv_p'+i+'" value="'+esc(s.price)+'"></div></div>'+
+      '<div class="field"><label>বিবরণ</label><textarea id="sv_d'+i+'">'+esc(s.desc)+'</textarea></div>';
+    w.appendChild(d);
+    d.querySelector('#sv_i'+i).oninput=e=>{s.icon=e.target.value};
+    d.querySelector('#sv_t'+i).oninput=e=>{s.title=e.target.value};
+    d.querySelector('#sv_p'+i).oninput=e=>{s.price=e.target.value};
+    d.querySelector('#sv_d'+i).oninput=e=>{s.desc=e.target.value};
+  });
+}
+function addService(){ C.services.push({icon:'✨',title:'নতুন সার্ভিস',desc:'সার্ভিসের বিবরণ লিখুন।',price:'৳০ থেকে শুরু'}); buildServices(); buildStats(); toast('সার্ভিস যোগ হয়েছে — সেভ করতে ভুলবেন না'); }
+function delService(i){ if(confirm('এই সার্ভিসটা মুছে ফেলবেন?')){ C.services.splice(i,1); buildServices(); buildStats(); } }
+
+function buildPackages(){
+  const w=document.getElementById('pkgList'); w.innerHTML='';
+  C.packages.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='item';
+    d.innerHTML='<span class="num">'+bn(i+1)+'</span><button class="del" onclick="delPackage('+i+')">🗑️ মুছুন</button>'+
+      '<div class="row3" style="margin-top:6px">'+
+      '<div class="field"><label>নাম</label><input id="pk_n'+i+'" value="'+esc(p.name)+'"></div>'+
+      '<div class="field"><label>দাম</label><input id="pk_a'+i+'" value="'+esc(p.amount)+'"></div>'+
+      '<div class="field"><label>ডেলিভারি</label><input id="pk_dl'+i+'" value="'+esc(p.delivery)+'"></div></div>'+
+      '<label class="chk"><input type="checkbox" id="pk_f'+i+'" '+(p.featured?'checked':'')+'> ⭐ এটাকে "সবচেয়ে জনপ্রিয়" হিসেবে হাইলাইট করুন</label>'+
+      '<div class="field"><label>ফিচার (এক লাইনে একটা)</label><textarea id="pk_ft'+i+'">'+esc((p.features||[]).join('\n'))+'</textarea></div>';
+    w.appendChild(d);
+    d.querySelector('#pk_n'+i).oninput=e=>{p.name=e.target.value};
+    d.querySelector('#pk_a'+i).oninput=e=>{p.amount=e.target.value};
+    d.querySelector('#pk_dl'+i).oninput=e=>{p.delivery=e.target.value};
+    d.querySelector('#pk_f'+i).onchange=e=>{p.featured=e.target.checked};
+    d.querySelector('#pk_ft'+i).oninput=e=>{p.features=e.target.value.split('\n').filter(x=>x.trim())};
+  });
+}
+function addPackage(){ C.packages.push({name:'নতুন প্যাকেজ',amount:'৳০',delivery:'০ দিনে ডেলিভারি',featured:false,features:['ফিচার ১','ফিচার ২']}); buildPackages(); buildStats(); }
+function delPackage(i){ if(confirm('এই প্যাকেজটা মুছে ফেলবেন?')){ C.packages.splice(i,1); buildPackages(); buildStats(); } }
+
+function buildDemos(){
+  const w=document.getElementById('demoList'); w.innerHTML='';
+  C.demos.forEach((d,i)=>{
+    const el=document.createElement('div'); el.className='item';
+    el.innerHTML='<span class="num">'+bn(i+1)+'</span><button class="del" onclick="delDemo('+i+')">🗑️ মুছুন</button>'+
+      '<div class="row3" style="margin-top:6px">'+
+      '<div class="field"><label>হিরো টেক্সট</label><input id="dm_h'+i+'" value="'+esc(d.hero)+'"></div>'+
+      '<div class="field"><label>লেবেল</label><input id="dm_l'+i+'" value="'+esc(d.label)+'"></div>'+
+      '<div class="field"><label>ডোমেইন টেক্সট</label><input id="dm_u'+i+'" value="'+esc(d.url)+'"></div></div>'+
+      '<div class="field"><label>কালার গ্রেডিয়েন্ট (CSS)</label><input id="dm_g'+i+'" value="'+esc(d.grad)+'"></div>'+
+      '<div class="field"><label>বিবরণ</label><input id="dm_d'+i+'" value="'+esc(d.desc)+'"></div>';
+    w.appendChild(el);
+    el.querySelector('#dm_h'+i).oninput=e=>{d.hero=e.target.value};
+    el.querySelector('#dm_l'+i).oninput=e=>{d.label=e.target.value};
+    el.querySelector('#dm_u'+i).oninput=e=>{d.url=e.target.value};
+    el.querySelector('#dm_g'+i).oninput=e=>{d.grad=e.target.value};
+    el.querySelector('#dm_d'+i).oninput=e=>{d.desc=e.target.value};
+  });
+}
+function addDemo(){ C.demos.push({url:'new.com.bd',hero:'✨ নতুন ব্যবসা',grad:'linear-gradient(120deg,#8b5cf6,#22d3ee)',label:'নতুন ক্যাটাগরি',desc:'বিবরণ লিখুন'}); buildDemos(); buildStats(); }
+function delDemo(i){ if(confirm('এই ডেমোটা মুছে ফেলবেন?')){ C.demos.splice(i,1); buildDemos(); buildStats(); } }
+
+function esc(s){ return String(s===undefined||s===null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+/* ---------- ট্যাব ও লগইন ---------- */
+const TITLES={overview:'ওভারভিউ',general:'সাধারণ তথ্য',services:'সার্ভিস',packages:'প্যাকেজ',demos:'ডেমো ডিজাইন',publish:'পাবলিশ ও গাইড'};
+function goTab(t){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('tab-'+t).classList.add('on');
+  document.querySelectorAll('.side button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.getElementById('pageTitle').textContent=TITLES[t];
+}
+document.querySelectorAll('.side button[data-tab]').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.tab)));
+function tryLogin(){
+  const v=document.getElementById('pwd').value;
+  if(v===ADMIN_PASSWORD){
+    try{ sessionStorage.setItem('wd_admin','1'); }catch(e){}
+    document.getElementById('lock').style.display='none';
+    document.getElementById('app').style.display='grid';
+    boot();
+  } else { document.getElementById('lockErr').textContent='❌ ভুল পাসওয়ার্ড!'; }
+}
+function logout(){
+  try{ sessionStorage.removeItem('wd_admin'); }catch(e){}
+  location.reload();
+}
+(function init(){
+  let ok=false; try{ ok=sessionStorage.getItem('wd_admin')==='1'; }catch(e){}
+  if(ok){ document.getElementById('lock').style.display='none'; document.getElementById('app').style.display='grid'; boot(); }
+})();
+</script>
+</body>
+</html>

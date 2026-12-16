@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebDokan — সাশ্রয়ী মূল্যে প্রিমিয়াম ওয়েবসাইট</title>
+<meta name="description" content="বাংলাদেশের ছোট ও মাঝারি ব্যবসার জন্য প্রিমিয়াম ওয়েবসাইট ডিজাইন। ১০ দিনে ডেলিভারি, প্রথম মাস মেইনটেন্যান্স ফ্রি।">
+<!-- ============================================================
+  ⚙️ কনফিগ বদলাতে: নিচের script ব্লকের CONFIG অংশে আপনার
+  নাম / ফোন / বিকাশ / লিংক বসালে পুরো সাইটে বদলে যাবে।
+============================================================ -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#06040f; --bg2:#0d0920; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.1);
+  --txt:#ece9fb; --mut:#a49ec4; --vio:#8b5cf6; --cyn:#22d3ee; --gld:#fbbf24;
+  --grad:linear-gradient(135deg,#8b5cf6 0%,#22d3ee 100%);
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--txt); overflow-x:hidden;
+  font-family:'Noto Sans Bengali','Hind Siliguri','SolaimanLipi',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  line-height:1.7;
+}
+/* ---------- ব্যাকগ্রাউন্ড গ্লো ব্লব ---------- */
+.bg-blobs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;animation:float 14s ease-in-out infinite}
+.b1{width:420px;height:420px;background:#6d28d9;top:-120px;left:-120px}
+.b2{width:380px;height:380px;background:#0e7490;top:40%;right:-140px;animation-delay:-5s}
+.b3{width:300px;height:300px;background:#7c3aed;bottom:-100px;left:30%;animation-delay:-9s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,25px) scale(.95)}}
+main,header,footer{position:relative;z-index:1}
+/* ---------- স্ক্রল প্রগ্রেস ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--grad);z-index:100;transition:width .1s linear}
+/* ---------- নাভবার ---------- */
+.nav{position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 5vw;background:rgba(6,4,15,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--txt)}
+.logo-mark{width:38px;height:38px;border-radius:10px;background:var(--grad);display:grid;place-items:center;
+  font-family:Arial,sans-serif;font-weight:bold;font-size:1.2rem;color:#fff;box-shadow:0 0 18px rgba(139,92,246,.55)}
+.logo b span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* ---------- অ্যানিমেশন লোগো ---------- */
+.logo-anim{border-radius:16px;animation:logoPulse 2.6s ease-in-out infinite;transition:transform .3s}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 6px rgba(139,92,246,.55)) drop-shadow(0 4px 14px rgba(34,211,238,.25))}50%{filter:drop-shadow(0 0 16px rgba(34,211,238,.85)) drop-shadow(0 4px 22px rgba(139,92,246,.45))}}
+.logo-anim:hover{transform:rotate(-6deg) scale(1.1)}
+.nav-links{display:flex;gap:26px;align-items:center;list-style:none}
+.nav-links a{color:var(--mut);text-decoration:none;font-size:.95rem;transition:color .25s}
+.nav-links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:12px;font-weight:700;
+  text-decoration:none;cursor:pointer;border:none;font-size:.98rem;font-family:inherit;transition:.3s;position:relative;overflow:hidden}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 6px 24px rgba(139,92,246,.4)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(34,211,238,.45)}
+.btn-ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--cyn);color:var(--cyn)}
+.btn::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)}
+.btn:hover::after{animation:shine .8s ease}
+@keyframes shine{to{left:130%}}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:1.3rem;padding:6px 12px;cursor:pointer}
+/* ---------- হিরো ---------- */
+.hero{min-height:92vh;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:70px 5vw 40px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:99px;border:1px solid var(--line);
+  background:var(--card);color:var(--mut);font-size:.85rem;margin-bottom:18px}
+.badge i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.hero h1{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.25;font-weight:800}
+#typed{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;border-left:3px solid var(--cyn);padding-left:12px}
+.hero p.lead{color:var(--mut);font-size:1.08rem;margin:20px 0 30px;max-width:560px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px;max-width:620px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center}
+.stat b{font-size:1.5rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}
+/* হিরো ভিজুয়াল: মিনি ব্রাউজার */
+.hero-visual{position:relative}
+.browser{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(109,40,217,.35);animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.browser-bar{display:flex;gap:7px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.dot{width:11px;height:11px;border-radius:50%}
+.addr{flex:1;height:22px;border-radius:99px;background:rgba(255,255,255,.07);margin-left:8px;font-size:.7rem;color:var(--mut);display:flex;align-items:center;padding:0 12px}
+.browser-body{padding:18px;min-height:300px}
+.sk{border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.14),rgba(255,255,255,.08));background-size:200% 100%;animation:shimmer 2.4s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.chip-float{position:absolute;background:rgba(13,9,32,.9);border:1px solid var(--line);padding:9px 16px;border-radius:12px;
+  font-size:.85rem;font-weight:700;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:floaty 5s ease-in-out infinite}
+.cf1{top:-16px;right:8%;animation-delay:-1.5s;color:var(--gld)}
+.cf2{bottom:-14px;left:-6%;animation-delay:-3s;color:var(--cyn)}
+/* ---------- মার্কি ---------- */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);padding:14px 0;margin-top:30px}
+.marquee-track{display:flex;gap:44px;width:max-content;animation:scrollx 26s linear infinite;font-weight:700;color:var(--mut);white-space:nowrap}
+.marquee-track i{color:var(--vio);font-style:normal}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+/* ---------- সেকশন কমন ---------- */
+section{padding:90px 5vw}
+.sec-head{text-align:center;max-width:680px;margin:0 auto 50px}
+.kicker{display:inline-block;color:var(--cyn);font-weight:700;font-size:.85rem;letter-spacing:2px;margin-bottom:10px}
+h2{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:800}
+.sec-head p{color:var(--mut);margin-top:12px}
+.grid{display:grid;gap:22px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+/* ---------- সার্ভিস কার্ড ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;transition:.35s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-8px);border-color:rgba(139,92,246,.6);box-shadow:0 18px 44px rgba(139,92,246,.22)}
+.card .icon{width:54px;height:54px;border-radius:14px;background:var(--grad);display:grid;place-items:center;font-size:1.5rem;margin-bottom:16px;box-shadow:0 8px 24px rgba(139,92,246,.4)}
+.card h3{font-size:1.12rem;margin-bottom:8px}
+.card p{color:var(--mut);font-size:.92rem}
+.card .price-tag{margin-top:14px;color:var(--gld);font-weight:700;font-size:.9rem}
+/* ---------- প্রাইসিং ---------- */
+.price-card{text-align:center;display:flex;flex-direction:column}
+.price-card .p-name{color:var(--cyn);font-weight:700;letter-spacing:1px;font-size:.9rem}
+.price-card .p-amount{font-size:2.3rem;font-weight:800;margin:10px 0 2px}
+.price-card .p-amount small{font-size:1rem;color:var(--mut);font-weight:400}
+.price-card ul{list-style:none;margin:20px 0;text-align:right;color:var(--mut);font-size:.93rem;flex:1}
+.price-card ul li{padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.price-card ul li::before{content:'✔';color:#22c55e;margin-left:8px;font-size:.8rem}
+.price-card ul li.no::before{content:'—';color:#6b7280}
+.featured{border-color:var(--vio);transform:scale(1.05);box-shadow:0 20px 60px rgba(139,92,246,.35);z-index:2}
+.ribbon{position:absolute;top:0;right:0;background:var(--grad);color:#fff;font-size:.72rem;font-weight:700;padding:5px 16px;border-radius:0 18px 0 14px}
+.maint-bar{margin-top:34px;background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(34,211,238,.1));border:1px solid rgba(139,92,246,.4);
+  border-radius:16px;padding:22px 26px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.maint-bar b{color:var(--gld)}
+/* ---------- পোর্টফোলিও ---------- */
+.demo{padding:0;overflow:hidden;cursor:pointer}
+.demo .mini-bar{display:flex;gap:6px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}
+.demo .url{flex:1;height:16px;border-radius:99px;background:rgba(255,255,255,.08);font-size:.62rem;color:var(--mut);display:flex;align-items:center;padding:0 10px}
+.demo-body{padding:16px;display:flex;flex-direction:column;gap:9px;min-height:190px}
+.demo-hero{border-radius:10px;height:74px;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:800;font-size:.95rem;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.demo-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1}
+.demo-row .sk{height:100%}
+.demo .demo-label{padding:13px 18px;border-top:1px solid var(--line);font-size:.85rem;color:var(--mut)}
+.demo .demo-label b{color:var(--txt)}
+/* ---------- প্রসেস ---------- */
+.step{position:relative;text-align:center;padding:30px 22px}
+.step .num{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:var(--grad);display:grid;place-items:center;
+  font-size:1.35rem;font-weight:800;font-family:Arial;box-shadow:0 10px 26px rgba(139,92,246,.45)}
+.step h3{font-size:1.05rem;margin-bottom:6px}
+.step p{color:var(--mut);font-size:.88rem}
+.step:not(:last-child)::after{content:'→';position:absolute;right:-26px;top:46%;font-size:1.6rem;color:var(--vio)}
+/* ---------- হোয়াই ---------- */
+.why-card{display:flex;gap:14px;align-items:flex-start}
+.why-card .w-ic{font-size:1.5rem;width:48px;height:48px;flex:0 0 48px;border-radius:12px;background:rgba(34,211,238,.12);
+  border:1px solid rgba(34,211,238,.3);display:grid;place-items:center}
+.why-card h3{font-size:1rem;margin-bottom:4px}
+.why-card p{color:var(--mut);font-size:.88rem}
+/* ---------- FAQ ---------- */
+.faq-wrap{max-width:780px;margin:0 auto}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;transition:.3s}
+details[open]{border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.06)}
+summary{cursor:pointer;padding:18px 22px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:1.4rem;color:var(--cyn);transition:.3s;flex-shrink:0}
+details[open] summary::after{transform:rotate(45deg)}
+details .ans{padding:0 22px 18px;color:var(--mut);font-size:.93rem}
+/* ---------- অর্ডার ---------- */
+.order-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:26px;align-items:start}
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px}
+.form-card h3{margin-bottom:6px}
+.form-card .sub{color:var(--mut);font-size:.9rem;margin-bottom:22px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.88rem;color:var(--mut);margin-bottom:7px}
+.field label b{color:var(--gld)}
+.field input,.field select,.field textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;
+  padding:13px 16px;color:var(--txt);font-family:inherit;font-size:.95rem;outline:none;transition:.3s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyn);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.field select option{background:#14102a;color:var(--txt)}
+.field textarea{min-height:110px;resize:vertical}
+.contact-mini{display:flex;flex-direction:column;gap:14px}
+.mini-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--txt);transition:.3s}
+.mini-c:hover{transform:translateY(-4px);border-color:var(--cyn)}
+.mini-c .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;background:var(--grad)}
+.mini-c b{display:block;font-size:.95rem}
+.mini-c span{color:var(--mut);font-size:.82rem}
+/* ---------- ফুটার ---------- */
+footer{border-top:1px solid var(--line);background:rgba(255,255,255,.02);padding:50px 5vw 26px}
+.f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px;margin-bottom:34px}
+footer h4{margin-bottom:14px;font-size:1rem}
+footer p,footer a{color:var(--mut);font-size:.9rem;text-decoration:none}
+footer ul{list-style:none}
+footer ul li{margin-bottom:9px}
+footer ul a:hover{color:var(--cyn)}
+.socials{display:flex;gap:12px;margin-top:14px}
+.socials a{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;font-size:1.1rem;transition:.3s}
+.socials a:hover{background:var(--grad);border-color:transparent;transform:translateY(-3px)}
+.copy{text-align:center;color:#6f6a8c;font-size:.82rem;border-top:1px solid var(--line);padding-top:22px}
+/* ---------- ফ্লোটিং সাপোর্ট চ্যাট (WhatsApp + Telegram) ---------- */
+.fab-wrap{position:fixed;bottom:24px;right:24px;z-index:95;display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.fab-options{display:flex;flex-direction:column;align-items:flex-end;gap:12px;opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:.35s cubic-bezier(.34,1.56,.64,1)}
+.fab-wrap.open .fab-options{opacity:1;transform:none;pointer-events:auto}
+.fab-opt{display:flex;align-items:center;gap:11px;text-decoration:none;padding:7px 18px 7px 8px;border-radius:99px;background:rgba(13,9,32,.92);
+  border:1px solid var(--line);backdrop-filter:blur(10px);color:var(--txt);font-weight:700;font-size:.92rem;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateY(14px) scale(.85);opacity:0;transition:.45s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden}
+.fab-wrap.open .fab-opt{transform:none;opacity:1}
+.fab-wrap.open .fab-opt.wa{transition-delay:.06s}
+.fab-wrap.open .fab-opt.tg{transition-delay:.15s}
+.fab-opt .fab-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;transition:.3s}
+.fab-opt.wa .fab-ic{background:#25d366;box-shadow:0 0 18px rgba(37,211,102,.65)}
+.fab-opt.tg .fab-ic{background:#229ed9;box-shadow:0 0 18px rgba(34,158,217,.65)}
+.fab-opt .fab-ic svg{width:23px;height:23px;fill:#fff}
+.fab-opt:hover{transform:translateY(-3px) scale(1.05)}
+.fab-opt.wa:hover{border-color:#25d366;box-shadow:0 12px 34px rgba(37,211,102,.4)}
+.fab-opt.tg:hover{border-color:#229ed9;box-shadow:0 12px 34px rgba(34,158,217,.4)}
+.fab-opt::after{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-20deg)}
+.fab-opt:hover::after{animation:shine .7s ease}
+.fab-main{width:62px;height:62px;border-radius:50%;border:none;cursor:pointer;background:var(--grad);display:grid;place-items:center;
+  box-shadow:0 12px 34px rgba(139,92,246,.55);position:relative;transition:.35s}
+.fab-main:hover{transform:scale(1.08)}
+.fab-main .ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(139,92,246,.7);animation:fabRing 2.2s ease-out infinite;pointer-events:none}
+.fab-wrap.open .fab-main .ring{display:none}
+@keyframes fabRing{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.55);opacity:0}}
+.fab-main svg{width:30px;height:30px;fill:#fff;transition:.4s cubic-bezier(.34,1.56,.64,1);position:absolute}
+.fab-main .ic-x{opacity:0;transform:rotate(-90deg) scale(.4)}
+.fab-wrap.open .fab-main{background:linear-gradient(135deg,#ef4444,#f97316);box-shadow:0 12px 34px rgba(239,68,68,.5)}
+.fab-wrap.open .fab-main .ic-chat{opacity:0;transform:rotate(90deg) scale(.4)}
+.fab-wrap.open .fab-main .ic-x{opacity:1;transform:none}
+.fab-tip{position:absolute;right:74px;top:50%;transform:translateY(-50%);background:rgba(13,9,32,.92);border:1px solid var(--line);color:var(--txt);
+  font-size:.8rem;font-weight:700;padding:7px 14px;border-radius:10px;white-space:nowrap;transition:.3s;pointer-events:none}
+.fab-wrap.open .fab-tip{opacity:0}
+@media(max-width:680px){.fab-tip{display:none}.fab-opt{font-size:.85rem}}
+/* ---------- মোডাল ---------- */
+.modal{position:fixed;inset:0;background:rgba(3,2,10,.8);backdrop-filter:blur(6px);z-index:120;display:none;place-items:center;padding:20px}
+.modal.open{display:grid}
+.modal-box{background:#120d26;border:1px solid var(--line);border-radius:20px;max-width:440px;width:100%;padding:30px;position:relative;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.modal-box h3{margin-bottom:14px}
+.modal-box p{color:var(--mut);font-size:.93rem;margin-bottom:10px}
+.modal-box .bk{background:rgba(228,64,95,.12);border:1px solid rgba(228,64,95,.4);border-radius:12px;padding:16px;text-align:center;font-size:1.15rem;font-weight:800;color:#ff7b9c;margin:14px 0}
+.close-x{position:absolute;top:14px;right:18px;background:none;border:none;color:var(--mut);font-size:1.5rem;cursor:pointer}
+/* ---------- রিভিল ---------- */
+.reveal{opacity:0;transform:translateY(34px);transition:.7s cubic-bezier(.2,.7,.3,1)}
+.reveal.visible{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.4s}.d6{transition-delay:.48s}
+/* ---------- রেসপন্সিভ ---------- */
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;min-height:auto}
+  .hero-visual{display:none}
+  .g3,.g4{grid-template-columns:repeat(2,1fr)}
+  .order-grid{grid-template-columns:1fr}
+  .f-grid{grid-template-columns:1fr 1fr}
+  .featured{transform:none}
+}
+@media(max-width:680px){
+  .nav-links{position:fixed;top:66px;right:4vw;left:4vw;flex-direction:column;background:#0d0920;border:1px solid var(--line);
+    border-radius:16px;padding:20px;display:none;gap:16px}
+  .nav-links.show{display:flex;animation:pop .3s ease}
+  .burger{display:block}
+  .g3,.g4,.stats{grid-template-columns:repeat(2,1fr)}
+  .step:not(:last-child)::after{display:none}
+  section{padding:64px 5vw}
+  .f-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<!-- ============ প্রিমিয়াম অ্যানিমেশন লোগো (একবার ডিফাইন, সব জায়গায় ব্যবহার) ============ -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+<symbol id="wdLogo" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="wdG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"><animate attributeName="stop-color" values="#8b5cf6;#6366f1;#22d3ee;#8b5cf6" dur="7s" repeatCount="indefinite"/></stop>
+      <stop offset=".55" stop-color="#6366f1"><animate attributeName="stop-color" values="#6366f1;#22d3ee;#8b5cf6;#6366f1" dur="7s" repeatCount="indefinite"/></stop>
+      <stop offset="1" stop-color="#22d3ee"><animate attributeName="stop-color" values="#22d3ee;#8b5cf6;#3b82f6;#22d3ee" dur="7s" repeatCount="indefinite"/></stop>
+    </linearGradient>
+    <radialGradient id="wdShine" cx="30%" cy="22%" r="85%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".38"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="wdClip"><rect x="16" y="16" width="64" height="64" rx="18"/></clipPath>
+    <filter id="wdGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- শ্বাস নেওয়া গ্লো হ্যালো -->
+  <circle cx="48" cy="48" r="42" fill="url(#wdG)" opacity=".28">
+    <animate attributeName="r" values="40;46;40" dur="3.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".3;.12;.3" dur="3.2s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- ঘূর্ণায়মান অরবিট রিং + ২টা স্যাটেলাইট ডট -->
+  <circle cx="48" cy="48" r="44.5" fill="none" stroke="url(#wdG)" stroke-width="1.6" stroke-dasharray="5 9" stroke-linecap="round" opacity=".65">
+    <animateTransform attributeName="transform" type="rotate" from="0 48 48" to="360 48 48" dur="14s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="48" cy="3.5" r="2.6" fill="#22d3ee">
+    <animateTransform attributeName="transform" type="rotate" from="0 48 48" to="360 48 48" dur="14s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="48" cy="3.5" r="1.7" fill="#fbbf24">
+    <animateTransform attributeName="transform" type="rotate" from="180 48 48" to="540 48 48" dur="9s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- মূল গ্রেডিয়েন্ট বক্স (প্রাণবন্ত রঙ) -->
+  <rect x="16" y="16" width="64" height="64" rx="18" fill="url(#wdG)" filter="url(#wdGlow)">
+    <animate attributeName="rx" values="18;22;18" dur="5s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="16" y="16" width="64" height="64" rx="18" fill="url(#wdShine)"/>
+
+  <!-- চকচকে শাইন সুইপ -->
+  <g clip-path="url(#wdClip)" opacity=".2">
+    <rect x="0" y="-30" width="16" height="160" fill="#fff" transform="rotate(24 48 48)">
+      <animateTransform attributeName="transform" type="translate" additive="sum" values="-70 0; 190 0; 190 0" dur="4.2s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- ব্রাউজার উইন্ডো (লোডের সময় আঁকা হয়) -->
+  <path d="M35 31 H61 Q67 31 67 37 V57 Q67 63 61 63 H35 Q29 63 29 57 V37 Q29 31 35 31 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100">
+    <animate attributeName="stroke-dashoffset" values="100;0" keyTimes="0;1" dur="1.5s" begin="0.15s" fill="freeze"/>
+  </path>
+  <path d="M29 40 H67" stroke="#fff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100">
+    <animate attributeName="stroke-dashoffset" values="100;0" dur=".6s" begin="1.2s" fill="freeze"/>
+  </path>
+  <circle cx="34" cy="35.5" r="1.9" fill="#fff"><animate attributeName="opacity" values="1;.3;1" dur="1.6s" repeatCount="indefinite"/></circle>
+  <circle cx="39.5" cy="35.5" r="1.9" fill="#fff"><animate attributeName="opacity" values=".3;1;.3" dur="1.6s" repeatCount="indefinite"/></circle>
+  <circle cx="45" cy="35.5" r="1.9" fill="#fff"/>
+
+  <!-- লোডিং ডট (পরপর জ্বলে) -->
+  <g fill="#fff">
+    <circle cx="37" cy="55" r="2.4"><animate attributeName="opacity" values=".25;1;.25" dur="1.3s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="43" cy="55" r="2.4"><animate attributeName="opacity" values=".25;1;.25" dur="1.3s" begin=".22s" repeatCount="indefinite"/></circle>
+    <circle cx="49" cy="55" r="2.4"><animate attributeName="opacity" values=".25;1;.25" dur="1.3s" begin=".44s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- কার্সর: নড়ে → ক্লিক (রিপল ছড়ায়) → ফিরে আসে -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="46 42; 55 49; 55 49; 46 42" keyTimes="0;.4;.7;1" dur="3.6s" repeatCount="indefinite"/>
+    <circle cx="0" cy="0" r="2" fill="none" stroke="#fff" stroke-width="1.6" opacity="0">
+      <animate attributeName="r" values="0;0;9;9" keyTimes="0;.4;.75;1" dur="3.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;.8;0" keyTimes="0;.4;.6;.95" dur="3.6s" repeatCount="indefinite"/>
+    </circle>
+    <g>
+      <animateTransform attributeName="transform" type="scale" values="1;1;.72;1;1" keyTimes="0;.4;.5;.6;1" dur="3.6s" repeatCount="indefinite" additive="sum"/>
+      <path d="M0 0 L0 12.5 L3.8 9.6 L5.8 14.2 L8.6 13.2 L6.5 8.7 L10.6 8.4 Z" fill="#fff" stroke="#6d28d9" stroke-width="1.4" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- স্পার্কল তারা -->
+  <g fill="#fff">
+    <path d="M0 -3.6 L.9 -.9 L3.6 0 L.9 .9 L0 3.6 L-.9 .9 L-3.6 0 L-.9 -.9 Z" opacity="0">
+      <animateTransform attributeName="transform" type="translate" values="23.5 25; 24.5 24; 23.5 25" dur="2.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;.95;0" dur="2.6s" repeatCount="indefinite"/>
+    </path>
+    <path d="M0 -2.8 L.8 -.8 L2.8 0 L.8 .8 L0 2.8 L-.8 .8 L-2.8 0 L-.8 -.8 Z" opacity="0">
+      <animateTransform attributeName="transform" type="translate" values="71 69; 70.2 68.2; 71 69" dur="2.2s" begin="1.1s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;.9;0" dur="2.2s" begin="1.1s" repeatCount="indefinite"/>
+    </path>
+  </g>
+</symbol>
+</svg>
+<div id="progress"></div>
+<div class="bg-blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<!-- ================= নাভবার ================= -->
+<header class="nav">
+  <a class="logo" href="#home">
+    <svg class="logo-anim" width="44" height="44" viewBox="0 0 96 96" aria-hidden="true"><use href="#wdLogo"/></svg>
+    <b><span data-cfg="brand">WebDokan</span></b>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#services">সার্ভিস</a></li>
+    <li><a href="#pricing">প্যাকেজ</a></li>
+    <li><a href="#portfolio">ডেমো</a></li>
+    <li><a href="#process">প্রক্রিয়া</a></li>
+    <li><a href="#faq">প্রশ্নোত্তর</a></li>
+    <li><a class="btn btn-primary" href="#order">অর্ডার করুন</a></li>
+  </ul>
+  <button class="burger" id="burger" aria-label="মেনু">☰</button>
+</header>
+
+<main>
+<!-- ================= হিরো ================= -->
+<section class="hero" id="home">
+  <div>
+    <div class="badge reveal visible"><i></i> বাংলাদেশের প্রিমিয়াম ওয়েব ডিজাইন সার্ভিস</div>
+    <h1 class="reveal visible">আপনার ব্যবসার জন্য<br><span id="typed"></span></h1>
+    <p class="lead reveal visible d1">দোকান, রেস্টুরেন্ট, পার্লার, স্কুল বা যেকোনো ব্যবসাকে অনলাইনে আনুন।
+      আধুনিক অ্যানিমেশন ডিজাইন, মোবাইল ফ্রেন্ডলি, সহজে অর্ডার নেওয়ার সিস্টেম — সব মিলিয়ে এক প্যাকেজে।
+      <b style="color:var(--gld)">প্রথম মাস মেইনটেন্যান্স সম্পূর্ণ ফ্রি!</b></p>
+    <div class="hero-cta reveal visible d2">
+      <a class="btn btn-primary" href="#order">🚀 এখনই অর্ডার করুন</a>
+      <a class="btn btn-ghost" href="#pricing">প্যাকেজ ও দাম দেখুন</a>
+    </div>
+    <div class="stats reveal visible d3">
+      <div class="stat"><b class="count" data-count="10">০</b><span>দিনে ডেলিভারি</span></div>
+      <div class="stat"><b class="count" data-count="24">০</b><span>ঘণ্টা সাপোর্ট</span></div>
+      <div class="stat"><b class="count" data-count="100">০</b><span>% মোবাইল রেসপন্সিভ</span></div>
+      <div class="stat"><b class="count" data-count="3">০</b><span>টি ফ্রি রিভিশন</span></div>
+    </div>
+  </div>
+  <div class="hero-visual reveal visible d2">
+    <div class="chip-float cf1">⚡ সুপার ফাস্ট লোডিং</div>
+    <div class="browser">
+      <div class="browser-bar">
+        <span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>
+        <span class="addr">🔒 <span data-cfg="brandDomain">www.webdokan.com</span></span>
+      </div>
+      <div class="browser-body">
+        <div class="sk" style="height:70px;background:linear-gradient(120deg,#8b5cf6,#22d3ee);margin-bottom:12px"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <div class="sk" style="height:60px"></div><div class="sk" style="height:60px"></div><div class="sk" style="height:60px"></div>
+        </div>
+        <div class="sk" style="height:16px;margin-top:12px;width:80%"></div>
+        <div class="sk" style="height:16px;margin-top:8px;width:60%"></div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px">
+          <div class="sk" style="height:70px"></div><div class="sk" style="height:70px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="chip-float cf2">📱 সব ডিভাইসে পারফেক্ট</div>
+  </div>
+</section>
+
+<!-- ================= মার্কি ================= -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>বিজনেস ওয়েবসাইট <i>✦</i></span><span>ই-কমার্স শপ <i>✦</i></span><span>ল্যান্ডিং পেজ <i>✦</i></span>
+    <span>ফেসবুক পেজ সেটআপ <i>✦</i></span><span>ইউটিউব ব্র্যান্ডিং <i>✦</i></span><span>লোগো ডিজাইন <i>✦</i></span>
+    <span>হোস্টিং সেটআপ <i>✦</i></span><span>মেইনটেন্যান্স <i>✦</i></span>
+    <span>বিজনেস ওয়েবসাইট <i>✦</i></span><span>ই-কমার্স শপ <i>✦</i></span><span>ল্যান্ডিং পেজ <i>✦</i></span>
+    <span>ফেসবুক পেজ সেটআপ <i>✦</i></span><span>ইউটিউব ব্র্যান্ডিং <i>✦</i></span><span>লোগো ডিজাইন <i>✦</i></span>
+    <span>হোস্টিং সেটআপ <i>✦</i></span><span>মেইনটেন্যান্স <i>✦</i></span>
+  </div>
+</div>
+
+<!-- ================= সার্ভিস ================= -->
+<section id="services">
+  <div class="sec-head reveal">
+    <span class="kicker">সার্ভিসসমূহ</span>
+    <h2>যা যা বানিয়ে দিই</h2>
+    <p>আপনার ব্যবসার পুরো অনলাইন উপস্থিতি — এক জায়গা থেকেই।</p>
+  </div>
+  <div class="grid g3" id="servicesGrid"></div>
+</section>
+
+<!-- ================= প্রাইসিং ================= -->
+<section id="pricing" style="background:rgba(255,255,255,.015)">
+  <div class="sec-head reveal">
+    <span class="kicker">প্যাকেজ ও দাম</span>
+    <h2>স্বচ্ছ দাম, লুকানো কোনো চার্জ নেই</h2>
+    <p>যে প্যাকেজে যা আছে — আগে থেকেই সব জেনে নিন।</p>
+  </div>
+  <div class="grid g3" id="pricingGrid"></div>
+  <div class="maint-bar reveal">
+    <div>
+      <b>🔄 মেইনটেন্যান্স প্ল্যান:</b> প্রথম মাস সম্পূর্ণ ফ্রি! এরপর মাত্র <b>৳৫০০/মাস</b> —
+      কনটেন্ট আপডেট, ছোট পরিবর্তন, ব্যাকআপ আর টেকনিক্যাল সাপোর্ট সব যুক্ত।
+    </div>
+    <button class="btn btn-primary" onclick="openModal()">💳 পেমেন্ট তথ্য</button>
+  </div>
+</section>
+
+<!-- ================= পোর্টফোলিও / ডেমো ================= -->
+<section id="portfolio">
+  <div class="sec-head reveal">
+    <span class="kicker">ডেমো ডিজাইন</span>
+    <h2>কেমন দেখতে হবে আপনার সাইট?</h2>
+    <p>নিচের প্রতিটা ডেমো আপনার নিজের ব্র্যান্ড, কালার আর কনটেন্ট দিয়ে কাস্টমাইজ করে দেওয়া হবে।</p>
+  </div>
+  <div class="grid g3" id="demosGrid"></div>
+</section>
+
+<!-- ================= প্রক্রিয়া ================= -->
+<section id="process" style="background:rgba(255,255,255,.015)">
+  <div class="sec-head reveal">
+    <span class="kicker">কীভাবে কাজ হয়</span>
+    <h2>অর্ডার থেকে ডেলিভারি — ৪টা সহজ ধাপ</h2>
+  </div>
+  <div class="grid g4">
+    <div class="card step reveal"><div class="num">১</div><h3>অর্ডার ও অগ্রিম</h3><p>ফর্ম পূরণ করুন বা WhatsApp-এ মেসেজ দিন। ৫০% অগ্রিম দিলেই কাজ শুরু।</p></div>
+    <div class="card step reveal d1"><div class="num">২</div><h3>ডিজাইন ও ডেভেলপমেন্ট</h3><p>আপনার ব্র্যান্ডের কালার, লোগো ও তথ্য দিয়ে সাইট বানানো হবে।</p></div>
+    <div class="card step reveal d2"><div class="num">৩</div><h3>রিভিউ ও রিভিশন</h3><p>ডেমো দেখে পছন্দমতো পরিবর্তন করুন — ৩ রাউন্ড রিভিশন ফ্রি।</p></div>
+    <div class="card step reveal d3"><div class="num">৪</div><h3>লাইভ + সাপোর্ট</h3><p>সাইট লাইভ করে দেওয়া হবে, সাথে ১ মাস ফ্রি মেইনটেন্যান্স।</p></div>
+  </div>
+</section>
+
+<!-- ================= কেন আমরা ================= -->
+<section id="why">
+  <div class="sec-head reveal">
+    <span class="kicker">কেন WebDokan?</span>
+    <h2>যে ৬টা কারণে ব্যবসায়ীরা আমাদের বেছে নেন</h2>
+  </div>
+  <div class="grid g3">
+    <div class="card why-card reveal"><div class="w-ic">📱</div><div><h3>১০০% মোবাইল ফ্রেন্ডলি</h3><p>৮০% ইউজার মোবাইল থেকে আসে — সব সাইট মোবাইলে পারফেক্ট দেখায়।</p></div></div>
+    <div class="card why-card reveal d1"><div class="w-ic">⚡</div><div><h3>সুপার ফাস্ট লোডিং</h3><p>অপ্টিমাইজড কোড — সাইট লোড হয় প্রায় সাথে সাথে।</p></div></div>
+    <div class="card why-card reveal d2"><div class="w-ic">💰</div><div><h3>সাশ্রয়ী দাম</h3><p>মার্কেটের চেয়ে কম দামে প্রিমিয়াম মানের ডিজাইন।</p></div></div>
+    <div class="card why-card reveal d3"><div class="w-ic">🔄</div><div><h3>ফ্রি রিভিশন</h3><p>পছন্দ না হলে ৩ রাউন্ড পর্যন্ত ফ্রি পরিবর্তন।</p></div></div>
+    <div class="card why-card reveal d4"><div class="w-ic">🛡️</div><div><h3>স্বচ্ছ চুক্তি</h3><p>কাজ শুরুর আগেই সব শর্ত লিখিতভাবে জানিয়ে দেওয়া হয়।</p></div></div>
+    <div class="card why-card reveal d5"><div class="w-ic">💬</div><div><h3>WhatsApp সাপোর্ট</h3><p>কাজ শেষেও যেকোনো সমস্যায় সরাসরি যোগাযোগ করুন।</p></div></div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq" style="background:rgba(255,255,255,.015)">
+  <div class="sec-head reveal">
+    <span class="kicker">প্রশ্নোত্তর</span>
+    <h2>সাধারণ যেসব প্রশ্ন আসে</h2>
+  </div>
+  <div class="faq-wrap">
+    <details class="reveal" open><summary>ওয়েবসাইট বানাতে কত দাম?</summary><div class="ans">প্যাকেজ অনুযায়ী ৳৪,৯৯৯ থেকে ৳১৯,৯৯৯। শুধু ল্যান্ডিং পেজ হলে কম, অনলাইন দোকান হলে বেশি। প্রতিটা প্যাকেজের ভেতরে কী কী আছে উপরে দেওয়া আছে — লুকানো কোনো চার্জ নেই।</div></details>
+    <details class="reveal"><summary>কত দিনে ডেলিভারি পাব?</summary><div class="ans">স্টার্টার ৫ দিন, বিজনেস ৮ দিন, প্রিমিয়াম ১০ দিন। জরুরি প্রয়োজনে দ্রুত ডেলিভারিতেও কথা বলা যায়।</div></details>
+    <details class="reveal"><summary>ডোমেইন আর হোস্টিং কে দেবে?</summary><div class="ans">আমরা সব সেটআপ করে দিই। শুরুতে ফ্রি সাবডোমেইনে সাইট চালু হবে; নিজস্ব ডোমেইন (যেমন yourshop.com, বছরে প্রায় ৳১,২০০) কিনতে চাইলে সেটাও করে দেওয়া হয়।</div></details>
+    <details class="reveal"><summary>টাকা কীভাবে দিব?</summary><div class="ans">বিকাশ / নগদ / রকেট / ব্যাংক ট্রান্সফার — যেটা সুবিধা। কাজ শুরুর আগে ৫০% অগ্রিম, ডেলিভারির পর বাকি ৫০%।</div></details>
+    <details class="reveal"><summary>পরে সাইটে কিছু বদলাতে চাইলে?</summary><div class="ans">প্রথম মাস সম্পূর্ণ ফ্রি মেইনটেন্যান্স। এরপর মাসিক ৳৫০০ মেইনটেন্যান্স প্ল্যান নিলে যেকোনো আপডেট, ছোট পরিবর্তন ও সাপোর্ট পাবেন।</div></details>
+    <details class="reveal"><summary>আমার কাছ থেকে কী কী লাগবে?</summary><div class="ans">ব্যবসার নাম, ছবি/লোগো (থাকলে), প্রোডাক্ট বা সার্ভিসের তালিকা, ফোন নম্বর আর ঠিকানা — ব্যাস, বাকি সব আমরা সামলাব।</div></details>
+    <details class="reveal"><summary>টাকা নিয়ে প্রতারণা তো নয়?</summary><div class="ans">আমরা ৫০% অগ্রিম নিই, বাকিটা কাজ দেখে শেষ করতে হয় — মানে আপনি কাজ না পছন্দ করলে বাকি টাকা দেবেনই না। সব শর্ত আগে থেকে লিখিতভাবে জানানো হয়।</div></details>
+  </div>
+</section>
+
+<!-- ================= অর্ডার ================= -->
+<section id="order">
+  <div class="sec-head reveal">
+    <span class="kicker">অর্ডার করুন</span>
+    <h2>আজই শুরু করুন আপনার অনলাইন যাত্রা</h2>
+    <p>ফর্ম পূরণ করলে সরাসরি WhatsApp-এ আপনার অর্ডার চলে যাবে।</p>
+  </div>
+  <div class="order-grid">
+    <form class="form-card reveal" id="orderForm">
+      <h3>📋 অর্ডার ফর্ম</h3>
+      <p class="sub">তথ্য দিলে আমরা ২৪ ঘণ্টার মধ্যে যোগাযোগ করব।</p>
+      <div class="field"><label>আপনার নাম <b>*</b></label><input name="name" required placeholder="যেমন: রফিকুল ইসলাম"></div>
+      <div class="field"><label>ফোন / WhatsApp নম্বর <b>*</b></label><input name="phone" required placeholder="01XXXXXXXXX"></div>
+      <div class="field"><label>কোন সার্ভিস লাগবে? <b>*</b></label>
+        <select name="service" required>
+          <option value="বিজনেস ওয়েবসাইট (৳৪,৯৯৯+)">বিজনেস ওয়েবসাইট</option>
+          <option value="ল্যান্ডিং পেজ (৳৪,৯৯৯+)">ল্যান্ডিং পেজ</option>
+          <option value="বিজনেস প্যাকেজ — ৫ পেজ (৳৯,৯৯৯)">বিজনেস প্যাকেজ (৫ পেজ)</option>
+          <option value="ই-কমার্স / অনলাইন দোকান (৳১৯,৯৯৯+)">ই-কমার্স / অনলাইন দোকান</option>
+          <option value="ফেসবুক পেজ সেটআপ (৳১,৫০০+)">ফেসবুক পেজ সেটআপ</option>
+          <option value="ইউটিউব ব্র্যান্ডিং (৳২,০০০+)">ইউটিউব চ্যানেল ব্র্যান্ডিং</option>
+          <option value="লোগো ও ব্র্যান্ড কিট (৳১,০০০+)">লোগো ও ব্র্যান্ড কিট</option>
+        </select>
+      </div>
+      <div class="field"><label>আনুমানিক বাজেট</label>
+        <select name="budget">
+          <option>৫,০০০ টাকার নিচে</option>
+          <option>৫,০০০ – ১০,০০০ টাকা</option>
+          <option>১০,০০০ – ২০,০০০ টাকা</option>
+          <option>২০,০০০ টাকার উপরে</option>
+        </select>
+      </div>
+      <div class="field"><label>আপনার ব্যবসা / চাহিদা সম্পর্কে লিখুন</label><textarea name="details" placeholder="যেমন: আমার একটা বিরিয়ানির দোকান আছে, মেনু আর লোকেশনসহ সাইট চাই..."></textarea></div>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">✅ WhatsApp-এ অর্ডার পাঠান</button>
+    </form>
+    <div class="contact-mini">
+      <a class="mini-c reveal d1" id="waLink" href="#" target="_blank"><div class="ic">💬</div><div><b>WhatsApp</b><span data-cfg="phone">+880 1XXX-XXXXXX</span></div></a>
+      <a class="mini-c reveal d2" href="#" data-cfg-href="telegram" target="_blank"><div class="ic" style="background:#229ed9">✈️</div><div><b>Telegram</b><span data-cfg="telegramHandle">t.me/webdokan</span></div></a>
+      <a class="mini-c reveal d3" href="#" data-cfg-href="messenger" target="_blank"><div class="ic">📨</div><div><b>Messenger</b><span>ফেসবুকে মেসেজ দিন</span></div></a>
+      <a class="mini-c reveal d4" href="#" data-cfg-href="facebook" target="_blank"><div class="ic">📘</div><div><b>ফেসবুক পেজ</b><span data-cfg="facebookHandle">facebook.com/webdokan</span></div></a>
+      <a class="mini-c reveal d5" href="#" data-cfg-href="youtube" target="_blank"><div class="ic">▶️</div><div><b>ইউটিউব চ্যানেল</b><span data-cfg="youtubeHandle">youtube.com/@webdokan</span></div></a>
+      <div class="mini-c reveal d6" style="cursor:pointer" onclick="openModal()"><div class="ic">💳</div><div><b>পেমেন্ট মাধ্যম</b><span>বিকাশ / নগদ / রকেট</span></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= ফুটার ================= -->
+<footer>
+  <div class="f-grid">
+    <div>
+      <a class="logo" href="#home" style="margin-bottom:12px">
+        <svg class="logo-anim" width="40" height="40" viewBox="0 0 96 96" aria-hidden="true"><use href="#wdLogo"/></svg>
+        <b><span data-cfg="brand">WebDokan</span></b>
+      </a>
+      <p data-cfg="tagline">সাশ্রয়ী মূল্যে প্রিমিয়াম ওয়েবসাইট — বাংলাদেশের ছোট ও মাঝারি ব্যবসার জন্য।</p>
+      <div class="socials">
+        <a href="#" data-cfg-href="facebook" target="_blank" title="Facebook">📘</a>
+        <a href="#" data-cfg-href="telegram" target="_blank" title="Telegram">✈️</a>
+        <a href="#" data-cfg-href="youtube" target="_blank" title="YouTube">▶️</a>
+        <a href="#" data-cfg-href="messenger" target="_blank" title="Messenger">📨</a>
+      </div>
+    </div>
+    <div>
+      <h4>দ্রুত লিংক</h4>
+      <ul>
+        <li><a href="#services">সার্ভিস</a></li>
+        <li><a href="#pricing">প্যাকেজ ও দাম</a></li>
+        <li><a href="#portfolio">ডেমো ডিজাইন</a></li>
+        <li><a href="#faq">প্রশ্নোত্তর</a></li>
+        <li><a href="#order">অর্ডার করুন</a></li>
+        <li><a href="admin.html">🔐 অ্যাডমিন প্যানেল</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>যোগাযোগ</h4>
+      <ul>
+        <li>📞 <span data-cfg="phone">+880 1XXX-XXXXXX</span></li>
+        <li>✉️ <span data-cfg="email">hello@webdokan.com</span></li>
+        <li>📍 রংপুর, বাংলাদেশ</li>
+        <li>🕒 সাপোর্ট: প্রতিদিন সকাল ৯টা – রাত ১১টা</li>
+      </ul>
+    </div>
+  </div>
+  <div class="copy">© <span id="year"></span> <span data-cfg="brand">WebDokan</span> — সর্বস্বত্ব সংরক্ষিত। ভালোবাসা দিয়ে 🧡 তৈরি বাংলাদেশে।</div>
+</footer>
+
+<!-- ================= ফ্লোটিং সাপোর্ট চ্যাট (WhatsApp + Telegram) ================= -->
+<div class="fab-wrap" id="fabWrap">
+  <div class="fab-options">
+    <a class="fab-opt wa" id="fabWa" href="#" target="_blank" title="WhatsApp-এ মেসেজ করুন">
+      <span class="fab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.246-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a11.809 11.809 0 01-8.213-3.574 11.759 11.759 0 01-3.577-8.184c0-3.187 1.24-6.183 3.49-8.434a11.86 11.86 0 018.42-3.487c3.186 0 6.185 1.24 8.435 3.49a11.75 11.75 0 013.487 8.433c0 3.186-1.24 6.182-3.489 8.434a11.8 11.8 0 01-8.421 3.487m6.836-21.943A13.94 13.94 0 0012 0C5.373 0 0 5.373 0 12c0 2.466.7 4.873 2.028 6.943L0 24l6.06-1.59A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12 0-3.2-1.246-6.209-3.506-8.468z"/></svg></span>
+      <span class="fab-label">WhatsApp</span>
+    </a>
+    <a class="fab-opt tg" id="fabTg" href="#" target="_blank" title="Telegram-এ মেসেজ করুন">
+      <span class="fab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.03.01-.14-.065-.198s-.174-.037-.249-.022c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
+      <span class="fab-label">Telegram</span>
+    </a>
+  </div>
+  <button class="fab-main" id="fabMain" aria-label="সাপোর্ট চ্যাট খুলুন">
+    <span class="ring"></span>
+    <svg class="ic-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    <svg class="ic-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    <span class="fab-tip">সাপোর্ট চ্যাট 💬</span>
+  </button>
+</div>
+
+<!-- ================= পেমেন্ট মোডাল ================= -->
+<div class="modal" id="payModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <button class="close-x" onclick="closeModal()">×</button>
+    <h3>💳 পেমেন্ট তথ্য</h3>
+    <p>অগ্রিম ৫০% দিলেই কাজ শুরু হবে। বাকি ৫০% ডেলিভারি দেখে।</p>
+    <div class="bk">📱 বিকাশ (পার্সোনাল)<br><span data-cfg="bkash">01XXXXXXXXX</span></div>
+    <p>নগদ / রকেটে দিতে চাইলে বা ব্যাংক ট্রান্সফার করতে চাইলে WhatsApp-এ মেসেজ করুন — নম্বর পাঠিয়ে দেওয়া হবে।</p>
+    <p>💰 <b style="color:var(--gld)">মনে রাখবেন:</b> প্রথম মাস মেইনটেন্যান্স সম্পূর্ণ ফ্রি!</p>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="closeModal()">ঠিক আছে</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ⚙️ CONFIG — মূল যোগাযোগ তথ্য (অ্যাডমিন প্যানেল থেকেও বদলানো যায়)
+============================================================ */
+const CONFIG = {
+  brand: "WebDokan",
+  brandDomain: "www.webdokan.com",
+  tagline: "সাশ্রয়ী মূল্যে প্রিমিয়াম ওয়েবসাইট — বাংলাদেশের ছোট ও মাঝারি ব্যবসার জন্য।",
+  whatsapp: "8801XXXXXXXXX",            // আপনার WhatsApp নম্বর (৮৮ সহ)
+  phone: "+880 1XXX-XXXXXX",
+  bkash: "01XXXXXXXXX (পার্সোনাল)",
+  messenger: "https://m.me/webdokan",
+  facebook: "https://facebook.com/webdokan",
+  youtube: "https://youtube.com/@webdokan",
+  facebookHandle: "facebook.com/webdokan",
+  youtubeHandle: "youtube.com/@webdokan",
+  telegram: "https://t.me/webdokan",
+  telegramHandle: "t.me/webdokan",
+  email: "hello@webdokan.com"
+};
+
+/* ============================================================
+   🗂️ কনটেন্ট ইঞ্জিন — সার্ভিস/প্যাকেজ/ডেমো অ্যাডমিন প্যানেল থেকে চালিত
+   অগ্রাধিকার: ড্রাফট (admin.html সেভ) → content.json (লাইভ) → ডিফল্ট
+============================================================ */
+const DEFAULT_CONTENT = {
+  services: [
+    {icon:'🌐',title:'বিজনেস ওয়েবসাইট',desc:'আপনার দোকান বা সার্ভিসের পরিচিতি, প্রোডাক্ট, ঠিকানা ও ফোন নম্বরসহ সুন্দর ওয়েবসাইট।',price:'৳৪,৯৯৯ থেকে শুরু'},
+    {icon:'🛒',title:'ই-কমার্স / অর্ডার সাইট',desc:'প্রোডাক্ট ক্যাটালগ, অর্ডার ফর্ম আর বিকাশ পেমেন্ট গাইডসহ অনলাইন দোকান।',price:'৳১৯,৯৯৯ থেকে শুরু'},
+    {icon:'🎯',title:'ল্যান্ডিং পেজ',desc:'এক পেজেই সব আকর্ষণ — বিজ্ঞাপন চালানোর জন্য পারফেক্ট হাই-কনভার্টিং পেজ।',price:'৳৪,৯৯৯ থেকে শুরু'},
+    {icon:'📘',title:'ফেসবুক পেজ সেটআপ',desc:'প্রফেশনাল পেজ, লোগো-কভার ডিজাইন, বায়ো রাইটিং আর প্রথম ৭টা পোস্ট — রেডিমেড।',price:'৳১,৫০০ থেকে শুরু'},
+    {icon:'▶️',title:'ইউটিউব চ্যানেল ব্র্যান্ডিং',desc:'চ্যানেল সেটআপ, ব্যানার আর্ট, লোগো, ডেসক্রিপশন ও থাম্বনেইল টেমপ্লেট।',price:'৳২,০০০ থেকে শুরু'},
+    {icon:'🎨',title:'লোগো ও ব্র্যান্ড কিট',desc:'আপনার ব্র্যান্ডের জন্য ইউনিক লোগো, কালার প্যালেট আর ভিজিটিং কার্ড ডিজাইন।',price:'৳১,০০০ থেকে শুরু'}
+  ],
+  packages: [
+    {name:'স্টার্টার',amount:'৳৪,৯৯৯',delivery:'৫ দিনে ডেলিভারি',featured:false,features:['১ পেজ ল্যান্ডিং ওয়েবসাইট','মোবাইল রেসপন্সিভ ডিজাইন','WhatsApp বাটন যুক্ত','বেসিক অনুসন্ধান (SEO) সেটআপ','ফ্রি হোস্টিং সেটআপ গাইড','১ মাস ফ্রি মেইনটেন্যান্স']},
+    {name:'বিজনেস',amount:'৳৯,৯৯৯',delivery:'৮ দিনে ডেলিভারি',featured:true,features:['৫ পেজ ফুল ওয়েবসাইট','প্রিমিয়াম অ্যানিমেশন ডিজাইন','অর্ডার / যোগাযোগ ফর্ম','গুগল ম্যাপ ও রিভিউ লিংক','ফেসবুক পেজ সেটআপ ফ্রি','১ মাস ফ্রি মেইনটেন্যান্স']},
+    {name:'প্রিমিয়াম',amount:'৳১৯,৯৯৯',delivery:'১০ দিনে ডেলিভারি',featured:false,features:['ই-কমার্স / অনলাইন দোকান','প্রোডাক্ট ক্যাটালগ + কার্ট','বিকাশ পেমেন্ট গাইড ফ্রি','ব্লগ / নিউজ সেকশন','ইউটিউব ব্র্যান্ডিং ফ্রি','৩ মাস ফ্রি মেইনটেন্যান্স']}
+  ],
+  demos: [
+    {url:'restaurant.com.bd',hero:'🍽️ কাবাব হাউস',grad:'linear-gradient(120deg,#f97316,#ef4444)',label:'রেস্টুরেন্ট ওয়েবসাইট',desc:'মেনু, টেবিল বুকিং, লোকেশন'},
+    {url:'shop.com.bd',hero:'🛒 ফ্যাশন কর্নার',grad:'linear-gradient(120deg,#06b6d4,#3b82f6)',label:'অনলাইন শপ',desc:'প্রোডাক্ট, কার্ট, অর্ডার ফর্ম'},
+    {url:'beauty.com.bd',hero:'💅 গ্ল্যাম স্টুডিও',grad:'linear-gradient(120deg,#ec4899,#8b5cf6)',label:'বিউটি পার্লার',desc:'সার্ভিস লিস্ট, অ্যাপয়েন্টমেন্ট'},
+    {url:'school.com.bd',hero:'🎓 আইডিয়াল স্কুল',grad:'linear-gradient(120deg,#8b5cf6,#6366f1)',label:'স্কুল / কোচিং',desc:'ভর্তি তথ্য, নোটিশ, রেজাল্ট'},
+    {url:'homes.com.bd',hero:'🏠 ড্রিম হোমস',grad:'linear-gradient(120deg,#10b981,#14b8a6)',label:'রিয়েল এস্টেট',desc:'প্রপার্টি লিস্ট, ভিজিট বুকিং'},
+    {url:'doctor.com.bd',hero:'🩺 হেলথ কেয়ার',grad:'linear-gradient(120deg,#3b82f6,#06b6d4)',label:'ডাক্তার / ক্লিনিক',desc:'সিরিয়াল, সময়সূচি, ঠিকানা'}
+  ],
+  config: {}
+};
+function getStoredContent(){ try{ return JSON.parse(localStorage.getItem('wd_content')||'null'); }catch(e){ return null; } }
+let CONTENT = getStoredContent() || DEFAULT_CONTENT;
+
+function makeEl(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function renderServices(){
+  const g=document.getElementById('servicesGrid'); g.innerHTML='';
+  CONTENT.services.forEach((s,i)=>{
+    g.appendChild(makeEl('<div class="card reveal d'+(i%6)+'"><div class="icon">'+s.icon+'</div><h3>'+s.title+'</h3><p>'+s.desc+'</p><div class="price-tag">'+s.price+'</div></div>'));
+  });
+}
+function renderPricing(){
+  const g=document.getElementById('pricingGrid'); g.innerHTML='';
+  CONTENT.packages.forEach((p,i)=>{
+    const feats=(p.features||[]).map(f=>'<li>'+f+'</li>').join('');
+    g.appendChild(makeEl('<div class="card price-card reveal d'+(i%6)+(p.featured?' featured':'')+'">'+(p.featured?'<div class="ribbon">⭐ সবচেয়ে জনপ্রিয়</div>':'')+
+      '<div class="p-name">'+p.name+'</div><div class="p-amount">'+p.amount+'</div><small style="color:var(--mut)">'+p.delivery+'</small><ul>'+feats+'</ul>'+
+      '<a class="btn '+(p.featured?'btn-primary':'btn-ghost')+'" href="#order">অর্ডার করুন</a></div>'));
+  });
+}
+function renderDemos(){
+  const g=document.getElementById('demosGrid'); g.innerHTML='';
+  CONTENT.demos.forEach((d,i)=>{
+    g.appendChild(makeEl('<div class="card demo reveal d'+(i%6)+'"><div class="mini-bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="url">'+d.url+'</span></div>'+
+      '<div class="demo-body"><div class="demo-hero" style="background:'+d.grad+'">'+d.hero+'</div><div class="demo-row"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>'+
+      '<div class="demo-label"><b>'+d.label+'</b> — '+d.desc+'</div></div>'));
+  });
+}
+function renderAll(){ renderServices(); renderPricing(); renderDemos(); }
+renderAll();
+
+/* ---------- কনফিগ সাইটে বসানো (ড্রাফট/JSON ওভাররাইডসহ) ---------- */
+let waBase = 'https://wa.me/' + CONFIG.whatsapp;
+function applyConfig(){
+  const C = Object.assign({}, CONFIG, CONTENT.config||{});
+  document.querySelectorAll('[data-cfg]').forEach(e=>{ const k=e.dataset.cfg; if(C[k]) e.textContent=C[k]; });
+  document.querySelectorAll('[data-cfg-href]').forEach(e=>{ e.href=C[e.dataset.cfgHref]||'#'; });
+  document.title = C.brand + ' — সাশ্রয়ী মূল্যে প্রিমিয়াম ওয়েবসাইট';
+  waBase = 'https://wa.me/' + (C.whatsapp||CONFIG.whatsapp);
+  const hi = 'নমস্কার ' + C.brand + ', আমি একটা ওয়েবসাইট বানাতে আগ্রহী।';
+  document.getElementById('waLink').href = waBase + '?text=' + encodeURIComponent(hi);
+  document.getElementById('fabWa').href = waBase + '?text=' + encodeURIComponent(hi);
+  document.getElementById('fabTg').href = C.telegram || '#';
+  document.getElementById('year').textContent = new Date().getFullYear();
+}
+applyConfig();
+
+/* ---------- content.json (লাইভ সার্ভারে আপলোড করলেই সবার জন্য আপডেট) ---------- */
+fetch('content.json',{cache:'no-store'})
+  .then(r=> r.ok ? r.json() : null)
+  .then(j=>{
+    if(!j || getStoredContent()) return;   // ড্রাফট থাকলে ড্রাফটই থাকবে
+    CONTENT = j; renderAll(); applyConfig();
+    if(typeof io!=='undefined') document.querySelectorAll('.reveal:not(.visible)').forEach(e=>io.observe(e));
+  }).catch(()=>{});
+
+/* ---------- টাইপিং অ্যানিমেশন ---------- */
+const phrases = ['প্রিমিয়াম ওয়েবসাইট 🌐','অনলাইন দোকান 🛒','ল্যান্ডিং পেজ 🎯','প্রফেশনাল FB পেজ 📘','ইউটিউব ব্র্যান্ডিং ▶️'];
+let pi=0, ci=0, deleting=false;
+const typedEl=document.getElementById('typed');
+(function type(){
+  const p=phrases[pi];
+  typedEl.textContent = p.slice(0,ci);
+  let t = deleting? 40 : 85;
+  if(!deleting && ci===p.length){ deleting=true; t=1600; }
+  else if(deleting && ci===0){ deleting=false; pi=(pi+1)%phrases.length; t=350; }
+  else ci += deleting? -1 : 1;
+  setTimeout(type,t);
+})();
+
+/* ---------- স্ক্রল প্রগ্রেস + রিভিল ---------- */
+const bar=document.getElementById('progress');
+addEventListener('scroll',()=>{ bar.style.width=(scrollY/(document.body.scrollHeight-innerHeight)*100)+'%'; },{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target);} }),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- কাউন্টার (বাংলা সংখ্যায়) ---------- */
+const bn = n => String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const cio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  const el=e.target, target=+el.dataset.count; let cur=0;
+  const step=Math.max(1,Math.round(target/40));
+  const tick=()=>{ cur=Math.min(target,cur+step); el.textContent=bn(cur)+'+'; if(cur<target) requestAnimationFrame(tick); };
+  tick(); cio.unobserve(el);
+}),{threshold:.6});
+document.querySelectorAll('.count').forEach(el=>cio.observe(el));
+
+/* ---------- মোবাইল মেনু ---------- */
+const burger=document.getElementById('burger'), links=document.getElementById('navLinks');
+burger.addEventListener('click',()=>links.classList.toggle('show'));
+links.addEventListener('click',e=>{ if(e.target.tagName==='A') links.classList.remove('show'); });
+
+/* ---------- ফ্লোটিং সাপোর্ট চ্যাট (খোলা/বন্ধ) ---------- */
+const fabWrap=document.getElementById('fabWrap');
+document.getElementById('fabMain').addEventListener('click',e=>{ e.stopPropagation(); fabWrap.classList.toggle('open'); });
+document.addEventListener('click',e=>{ if(!fabWrap.contains(e.target)) fabWrap.classList.remove('open'); });
+addEventListener('keydown',e=>{ if(e.key==='Escape') fabWrap.classList.remove('open'); });
+
+/* ---------- মোডাল ---------- */
+function openModal(){ document.getElementById('payModal').classList.add('open'); }
+function closeModal(){ document.getElementById('payModal').classList.remove('open'); }
+
+/* ---------- অর্ডার ফর্ম → WhatsApp ---------- */
+document.getElementById('orderForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target;
+  const msg='নমস্কার '+CONFIG.brand+' টিম 👋\nআমি অর্ডার করতে চাই:\n\n👤 নাম: '+f.name.value+'\n📞 ফোন: '+f.phone.value+
+    '\n🛍️ সার্ভিস: '+f.service.value+'\n💰 বাজেট: '+f.budget.value+'\n📝 বিবরণ: '+(f.details.value||'—');
+  window.open(waBase+'?text='+encodeURIComponent(msg),'_blank');
+});
+
+/* ---------- কার্ড টিল্ট ---------- */
+document.querySelectorAll('.card').forEach(c=>{
+  c.addEventListener('mousemove',e=>{
+    const r=c.getBoundingClientRect();
+    c.style.transform='translateY(-8px) rotateX('+((e.clientY-r.top)/r.height-.5)*-6+'deg) rotateY('+((e.clientX-r.left)/r.width-.5)*6+'deg)';
+  });
+  c.addEventListener('mouseleave',()=>c.style.transform='');
+});
+</script>
+</body>
+</html>
